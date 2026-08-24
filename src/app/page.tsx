@@ -92,14 +92,19 @@ export default function Home() {
   const [readings, setReadings] = useState<BinReading[]>([]);
 
   useEffect(() => {
-    supabase
-      .from("sih2026")
-      .select("*")
-      .order("created_at", { ascending: false })
-      .limit(200)
-      .then(({ data }) => {
-        if (data) setReadings(data as BinReading[]);
-      });
+    const fetchReadings = () => {
+      supabase
+        .from("sih2026")
+        .select("*")
+        .order("created_at", { ascending: false })
+        .limit(200)
+        .then(({ data }) => {
+          if (data) setReadings(data as BinReading[]);
+        });
+    };
+
+    fetchReadings();
+    const interval = setInterval(fetchReadings, 3000);
 
     const channel = supabase
       .channel("sih2026_changes")
@@ -113,6 +118,7 @@ export default function Home() {
       .subscribe();
 
     return () => {
+      clearInterval(interval);
       supabase.removeChannel(channel);
     };
   }, []);
